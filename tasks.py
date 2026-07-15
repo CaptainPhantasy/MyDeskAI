@@ -9,19 +9,31 @@ from crewai import Task
 def create_test_task(agent, user_prompt: str = "Tell me a joke.") -> Task:
     """
     Create a simple test task for Phase 1 validation.
-    
+
     Args:
         agent: The agent that will perform this task
         user_prompt: The prompt/question for the agent
-        
+
     Returns:
         A configured Task instance
     """
     # Check if prompt mentions files
     prompt_lower = user_prompt.lower()
-    mentions_file = any(keyword in prompt_lower for keyword in ["read", "file", "analyze", "code", "review", ".py", ".md", ".txt"])
-    
-    if mentions_file and hasattr(agent, 'tools') and agent.tools:
+    mentions_file = any(
+        keyword in prompt_lower
+        for keyword in [
+            "read",
+            "file",
+            "analyze",
+            "code",
+            "review",
+            ".py",
+            ".md",
+            ".txt",
+        ]
+    )
+
+    if mentions_file and hasattr(agent, "tools") and agent.tools:
         # Task for file reading - explicitly instruct to use FileReadTool
         return Task(
             description=f"""The user has asked: "{user_prompt}"
@@ -112,7 +124,9 @@ Present this information clearly for other agents to use.""",
     )
 
 
-def create_code_analysis_task(code_analyst_agent, code_context: str, requirements: str = "") -> Task:
+def create_code_analysis_task(
+    code_analyst_agent, code_context: str, requirements: str = ""
+) -> Task:
     """Create a code analysis task."""
     return Task(
         description=f"""Analyze the provided code.
@@ -131,7 +145,9 @@ Evaluate:
     )
 
 
-def create_report_writing_task(report_writer_agent, analysis_data: str, user_request: str) -> Task:
+def create_report_writing_task(
+    report_writer_agent, analysis_data: str, user_request: str
+) -> Task:
     """Create a report writing task."""
     return Task(
         description=f"""Create a comprehensive report based on the analysis.
@@ -147,4 +163,3 @@ Synthesize all the information into a clear, well-structured report that:
         agent=report_writer_agent,
         expected_output="A clear, comprehensive report that addresses the user's request",
     )
-

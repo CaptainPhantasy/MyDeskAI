@@ -24,10 +24,10 @@ def test_all_components():
     print("COMPLETE SYSTEM TEST - CLAUDE CODE IMPLEMENTATION")
     print("=" * 70)
     print()
-    
+
     tests_passed = 0
     tests_total = 0
-    
+
     # Test 1: Command Recognizer
     print("Test 1: Command Recognizer")
     tests_total += 1
@@ -40,7 +40,7 @@ def test_all_components():
         tests_passed += 1
     except Exception as e:
         print(f"  ❌ Failed: {e}")
-    
+
     # Test 2: Decision Engine
     print("\nTest 2: Decision Engine")
     tests_total += 1
@@ -53,7 +53,7 @@ def test_all_components():
         tests_passed += 1
     except Exception as e:
         print(f"  ❌ Failed: {e}")
-    
+
     # Test 3: Handler Dispatcher
     print("\nTest 3: Handler Dispatcher")
     tests_total += 1
@@ -65,7 +65,7 @@ def test_all_components():
         tests_passed += 1
     except Exception as e:
         print(f"  ❌ Failed: {e}")
-    
+
     # Test 4: All Handlers
     print("\nTest 4: All Handlers")
     handlers = [
@@ -79,7 +79,7 @@ def test_all_components():
         ("Meta", get_meta_logic),
         ("Orchestrator", get_orchestrator),
     ]
-    
+
     for name, get_handler in handlers:
         tests_total += 1
         try:
@@ -89,7 +89,7 @@ def test_all_components():
             tests_passed += 1
         except Exception as e:
             print(f"  ❌ {name} handler failed: {e}")
-    
+
     # Test 5: Tools Registry
     print("\nTest 5: Tools Registry")
     tests_total += 1
@@ -98,16 +98,18 @@ def test_all_components():
         category_info = get_category_info()
         assert len(all_tools) > 0
         assert len(category_info) > 0
-        print(f"  ✅ Tools registry: {len(all_tools)} tools, {len(category_info)} categories")
+        print(
+            f"  ✅ Tools registry: {len(all_tools)} tools, {len(category_info)} categories"
+        )
         tests_passed += 1
     except Exception as e:
         print(f"  ❌ Failed: {e}")
-    
+
     # Summary
     print("\n" + "=" * 70)
     print(f"RESULTS: {tests_passed}/{tests_total} tests passed")
     print("=" * 70)
-    
+
     if tests_passed == tests_total:
         print("✅ ALL TESTS PASSED - SYSTEM FULLY OPERATIONAL")
         return True
@@ -119,4 +121,3 @@ def test_all_components():
 if __name__ == "__main__":
     success = test_all_components()
     sys.exit(0 if success else 1)
-

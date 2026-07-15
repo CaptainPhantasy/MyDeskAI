@@ -6,17 +6,21 @@ Includes LangChain shell tools for BASH, GREP, and GLOB operations.
 Reference: https://github.com/crewAIInc/crewAI-tools
 """
 
+import os
 from typing import List, Dict, Any, Optional
 import warnings
 
 # Import LangChain shell tools for BASH, GREP, GLOB
 try:
     from langchain_community.tools import ShellTool
+
     SHELL_TOOL_AVAILABLE = True
 except ImportError:
     ShellTool = None
     SHELL_TOOL_AVAILABLE = False
-    warnings.warn("ShellTool not available. Install langchain-community for shell access.")
+    warnings.warn(
+        "ShellTool not available. Install langchain-community for shell access."
+    )
 
 # Import all crewai_tools
 from crewai_tools import (
@@ -26,7 +30,6 @@ from crewai_tools import (
     DirectoryReadTool,
     DirectorySearchTool,
     FileCompressorTool,
-    
     # File Format Search (RAG)
     CSVSearchTool,
     DOCXSearchTool,
@@ -35,7 +38,6 @@ from crewai_tools import (
     PDFSearchTool,
     TXTSearchTool,
     XMLSearchTool,
-    
     # Web Search
     SerperDevTool,
     SerpApiGoogleSearchTool,
@@ -49,7 +51,6 @@ from crewai_tools import (
     SerplyScholarSearchTool,
     SerplyJobSearchTool,
     SerplyWebpageToMarkdownTool,
-    
     # Web Scraping
     ScrapeWebsiteTool,
     ScrapeElementFromWebsiteTool,
@@ -61,12 +62,9 @@ from crewai_tools import (
     SerperScrapeWebsiteTool,
     ScrapegraphScrapeTool,
     SeleniumScrapingTool,
-    
     # Code & Development
-    CodeInterpreterTool,
     CodeDocsSearchTool,
     GithubSearchTool,
-    
     # Database & Data Sources
     MySQLSearchTool,
     SingleStoreSearchTool,
@@ -77,7 +75,6 @@ from crewai_tools import (
     CouchbaseFTSVectorSearchTool,
     QdrantVectorSearchTool,
     WeaviateVectorSearchTool,
-    
     # AI/ML Services
     DallETool,
     VisionTool,
@@ -87,7 +84,6 @@ from crewai_tools import (
     ContextualAIQueryTool,
     ContextualAIRerankTool,
     ContextualAIParseTool,
-    
     # Automation & Integration
     ComposioTool,
     ZapierActionTool,
@@ -96,39 +92,32 @@ from crewai_tools import (
     SpiderTool,
     GenerateCrewaiAutomationTool,
     InvokeCrewAIAutomationTool,
-    
     # Media & Content
     YoutubeVideoSearchTool,
     YoutubeChannelSearchTool,
     OCRTool,
-    
     # Specialized Search
     EXASearchTool,
     ParallelSearchTool,
     ArxivPaperTool,
     LinkupSearchTool,
-    
     # E-commerce & Product Data
     OxylabsAmazonProductScraperTool,
     OxylabsAmazonSearchScraperTool,
     OxylabsGoogleSearchScraperTool,
     OxylabsUniversalScraperTool,
-    
     # Browser & Web Automation
     BrowserbaseLoadTool,
     HyperbrowserLoadTool,
-    
     # Data & Analytics
     BrightDataDatasetTool,
     BrightDataSearchTool,
     BrightDataWebUnlockerTool,
     AIMindTool,
-    
     # Evaluation & Testing
     PatronusEvalTool,
     PatronusLocalEvaluatorTool,
     PatronusPredefinedCriteriaEvalTool,
-    
     # Web Scraping Platforms
     ApifyActorsTool,
 )
@@ -136,6 +125,7 @@ from crewai_tools import (
 # Import optional tools with graceful fallback
 try:
     from crewai_tools.aws.s3 import S3ReaderTool, S3WriterTool
+
     S3_TOOLS_AVAILABLE = True
 except ImportError:
     S3ReaderTool = None
@@ -144,6 +134,7 @@ except ImportError:
 
 try:
     from crewai_tools.adapters.mcp_adapter import MCPServerAdapter
+
     MCP_AVAILABLE = True
 except ImportError:
     MCPServerAdapter = None
@@ -153,7 +144,14 @@ except ImportError:
 TOOL_CATEGORIES = {
     "file_operations": {
         "name": "File Operations",
-        "tools": [FileReadTool, FileWriterTool, DirectoryReadTool, DirectorySearchTool, FileCompressorTool] + ([S3ReaderTool, S3WriterTool] if S3_TOOLS_AVAILABLE else []),
+        "tools": [
+            FileReadTool,
+            FileWriterTool,
+            DirectoryReadTool,
+            DirectorySearchTool,
+            FileCompressorTool,
+        ]
+        + ([S3ReaderTool, S3WriterTool] if S3_TOOLS_AVAILABLE else []),
         "description": "Tools for reading, writing, and managing files and directories",
     },
     "shell_operations": {
@@ -163,37 +161,96 @@ TOOL_CATEGORIES = {
     },
     "file_format_search": {
         "name": "File Format Search (RAG)",
-        "tools": [CSVSearchTool, DOCXSearchTool, JSONSearchTool, MDXSearchTool, PDFSearchTool, TXTSearchTool, XMLSearchTool],
+        "tools": [
+            CSVSearchTool,
+            DOCXSearchTool,
+            JSONSearchTool,
+            MDXSearchTool,
+            PDFSearchTool,
+            TXTSearchTool,
+            XMLSearchTool,
+        ],
         "description": "RAG-based search tools for specific file formats",
     },
     "web_search": {
         "name": "Web Search",
-        "tools": [SerperDevTool, SerpApiGoogleSearchTool, SerpApiGoogleShoppingTool, BraveSearchTool, TavilySearchTool, TavilyExtractorTool, WebsiteSearchTool, SerplyWebSearchTool, SerplyNewsSearchTool, SerplyScholarSearchTool, SerplyJobSearchTool, SerplyWebpageToMarkdownTool],
+        "tools": [
+            SerperDevTool,
+            SerpApiGoogleSearchTool,
+            SerpApiGoogleShoppingTool,
+            BraveSearchTool,
+            TavilySearchTool,
+            TavilyExtractorTool,
+            WebsiteSearchTool,
+            SerplyWebSearchTool,
+            SerplyNewsSearchTool,
+            SerplyScholarSearchTool,
+            SerplyJobSearchTool,
+            SerplyWebpageToMarkdownTool,
+        ],
         "description": "Tools for searching the web and extracting information",
     },
     "web_scraping": {
         "name": "Web Scraping",
-        "tools": [ScrapeWebsiteTool, ScrapeElementFromWebsiteTool, FirecrawlSearchTool, FirecrawlCrawlWebsiteTool, FirecrawlScrapeWebsiteTool, JinaScrapeWebsiteTool, ScrapflyScrapeWebsiteTool, SerperScrapeWebsiteTool, ScrapegraphScrapeTool, SeleniumScrapingTool],
+        "tools": [
+            ScrapeWebsiteTool,
+            ScrapeElementFromWebsiteTool,
+            FirecrawlSearchTool,
+            FirecrawlCrawlWebsiteTool,
+            FirecrawlScrapeWebsiteTool,
+            JinaScrapeWebsiteTool,
+            ScrapflyScrapeWebsiteTool,
+            SerperScrapeWebsiteTool,
+            ScrapegraphScrapeTool,
+            SeleniumScrapingTool,
+        ],
         "description": "Tools for scraping and extracting data from websites",
     },
     "code_development": {
         "name": "Code & Development",
-        "tools": [CodeInterpreterTool, CodeDocsSearchTool, GithubSearchTool],
+        "tools": [CodeDocsSearchTool, GithubSearchTool],
         "description": "Tools for code execution, documentation search, and GitHub integration",
     },
     "database": {
         "name": "Database & Data Sources",
-        "tools": [MySQLSearchTool, SingleStoreSearchTool, SnowflakeSearchTool, DatabricksQueryTool, NL2SQLTool, MongoDBVectorSearchTool, CouchbaseFTSVectorSearchTool, QdrantVectorSearchTool, WeaviateVectorSearchTool],
+        "tools": [
+            MySQLSearchTool,
+            SingleStoreSearchTool,
+            SnowflakeSearchTool,
+            DatabricksQueryTool,
+            NL2SQLTool,
+            MongoDBVectorSearchTool,
+            CouchbaseFTSVectorSearchTool,
+            QdrantVectorSearchTool,
+            WeaviateVectorSearchTool,
+        ],
         "description": "Tools for querying databases and vector stores",
     },
     "ai_ml_services": {
         "name": "AI/ML Services",
-        "tools": [DallETool, VisionTool, RagTool, LlamaIndexTool, ContextualAICreateAgentTool, ContextualAIQueryTool, ContextualAIRerankTool, ContextualAIParseTool],
+        "tools": [
+            DallETool,
+            VisionTool,
+            RagTool,
+            LlamaIndexTool,
+            ContextualAICreateAgentTool,
+            ContextualAIQueryTool,
+            ContextualAIRerankTool,
+            ContextualAIParseTool,
+        ],
         "description": "AI and ML service integrations",
     },
     "automation": {
         "name": "Automation & Integration",
-        "tools": [ComposioTool, ZapierActionTool, MultiOnTool, StagehandTool, SpiderTool, GenerateCrewaiAutomationTool, InvokeCrewAIAutomationTool],
+        "tools": [
+            ComposioTool,
+            ZapierActionTool,
+            MultiOnTool,
+            StagehandTool,
+            SpiderTool,
+            GenerateCrewaiAutomationTool,
+            InvokeCrewAIAutomationTool,
+        ],
         "description": "Tools for workflow automation and integrations",
     },
     "media": {
@@ -203,7 +260,27 @@ TOOL_CATEGORIES = {
     },
     "specialized": {
         "name": "Specialized Tools",
-        "tools": [EXASearchTool, ParallelSearchTool, ArxivPaperTool, LinkupSearchTool, OxylabsAmazonProductScraperTool, OxylabsAmazonSearchScraperTool, OxylabsGoogleSearchScraperTool, OxylabsUniversalScraperTool, BrowserbaseLoadTool, HyperbrowserLoadTool, BrightDataDatasetTool, BrightDataSearchTool, BrightDataWebUnlockerTool, AIMindTool, PatronusEvalTool, PatronusLocalEvaluatorTool, PatronusPredefinedCriteriaEvalTool, ApifyActorsTool] + ([MCPServerAdapter] if MCP_AVAILABLE else []),
+        "tools": [
+            EXASearchTool,
+            ParallelSearchTool,
+            ArxivPaperTool,
+            LinkupSearchTool,
+            OxylabsAmazonProductScraperTool,
+            OxylabsAmazonSearchScraperTool,
+            OxylabsGoogleSearchScraperTool,
+            OxylabsUniversalScraperTool,
+            BrowserbaseLoadTool,
+            HyperbrowserLoadTool,
+            BrightDataDatasetTool,
+            BrightDataSearchTool,
+            BrightDataWebUnlockerTool,
+            AIMindTool,
+            PatronusEvalTool,
+            PatronusLocalEvaluatorTool,
+            PatronusPredefinedCriteriaEvalTool,
+            ApifyActorsTool,
+        ]
+        + ([MCPServerAdapter] if MCP_AVAILABLE else []),
         "description": "Specialized tools for specific use cases",
     },
 }
@@ -218,21 +295,39 @@ TOOL_SETS = {
     "shell_operations": {
         "name": "Shell Operations Set (BASH, GREP, GLOB)",
         "tool_classes": [ShellTool] if SHELL_TOOL_AVAILABLE else [],
-        "use_cases": ["Shell commands", "grep operations", "glob patterns", "bash scripting"],
+        "use_cases": [
+            "Shell commands",
+            "grep operations",
+            "glob patterns",
+            "bash scripting",
+        ],
     },
     "code_analysis": {
         "name": "Code Analysis Set",
-        "tool_classes": [FileReadTool, CodeInterpreterTool, CodeDocsSearchTool, GithubSearchTool],
+        "tool_classes": [FileReadTool, CodeDocsSearchTool, GithubSearchTool],
         "use_cases": ["Code review", "Code analysis", "Documentation search"],
     },
     "web_research": {
         "name": "Web Research Set",
-        "tool_classes": [SerperDevTool, WebsiteSearchTool, ScrapeWebsiteTool, TavilySearchTool],
+        "tool_classes": [
+            SerperDevTool,
+            WebsiteSearchTool,
+            ScrapeWebsiteTool,
+            TavilySearchTool,
+        ],
         "use_cases": ["Web research", "Information gathering", "Content extraction"],
     },
     "comprehensive": {
         "name": "Comprehensive Set",
-        "tool_classes": [FileReadTool, FileWriterTool, DirectoryReadTool, SerperDevTool, CodeInterpreterTool, WebsiteSearchTool, GithubSearchTool] + ([ShellTool] if SHELL_TOOL_AVAILABLE else []),
+        "tool_classes": [
+            FileReadTool,
+            FileWriterTool,
+            DirectoryReadTool,
+            SerperDevTool,
+            WebsiteSearchTool,
+            GithubSearchTool,
+        ]
+        + ([ShellTool] if SHELL_TOOL_AVAILABLE else []),
         "use_cases": ["General purpose", "Multi-domain tasks"],
     },
     "minimal": {
@@ -257,6 +352,10 @@ def get_tool_set(set_name: str) -> List[Any]:
         tools = []
         for tool_class in tool_classes:
             if tool_class is not None:
+                if tool_class is GithubSearchTool and not (
+                    os.getenv("GH_TOKEN") or os.getenv("GITHUB_TOKEN")
+                ):
+                    continue
                 try:
                     tools.append(tool_class())
                 except Exception as e:

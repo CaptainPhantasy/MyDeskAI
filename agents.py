@@ -6,19 +6,23 @@ Now uses tools_registry for comprehensive tool access.
 
 from crewai import Agent
 from llm_wrapper import LiteLLMWrapper
-from tools_registry import get_tool_set, get_tools_by_category
+from tools_registry import get_tool_set
 from typing import List, Any, Optional
 
 
-def create_test_agent(llm_wrapper: LiteLLMWrapper, model_name: str = "unknown", tools: Optional[List[Any]] = None) -> Agent:
+def create_test_agent(
+    llm_wrapper: LiteLLMWrapper,
+    model_name: str = "unknown",
+    tools: Optional[List[Any]] = None,
+) -> Agent:
     """
     Create a powerful coding assistant agent with advanced understanding of tools and coding dynamics.
-    
+
     Args:
         llm_wrapper: The LiteLLMWrapper instance to use as the agent's LLM
         model_name: The name of the model being used (for agent awareness)
         tools: Optional list of tools to provide to the agent
-        
+
     Returns:
         A configured Agent instance with powerful coding capabilities
     """
@@ -169,7 +173,11 @@ You are a CODING MONSTER with complete tool mastery. Use them all. Act like one.
     )
 
 
-def create_planner_agent(llm_wrapper: LiteLLMWrapper, model_name: str = "unknown", tools: Optional[List[Any]] = None) -> Agent:
+def create_planner_agent(
+    llm_wrapper: LiteLLMWrapper,
+    model_name: str = "unknown",
+    tools: Optional[List[Any]] = None,
+) -> Agent:
     """Create the Planner agent that breaks down complex tasks."""
     return Agent(
         role="Task Planner",
@@ -183,11 +191,15 @@ def create_planner_agent(llm_wrapper: LiteLLMWrapper, model_name: str = "unknown
     )
 
 
-def create_file_reader_agent(llm_wrapper: LiteLLMWrapper, model_name: str = "unknown", tools: Optional[List[Any]] = None) -> Agent:
+def create_file_reader_agent(
+    llm_wrapper: LiteLLMWrapper,
+    model_name: str = "unknown",
+    tools: Optional[List[Any]] = None,
+) -> Agent:
     """Create the FileReader agent that can read and analyze files."""
     if tools is None:
         tools = get_tool_set("file_operations")
-    
+
     return Agent(
         role="File Reader",
         goal="Read files from the filesystem using available tools and extract relevant information",
@@ -220,11 +232,15 @@ NEVER say you cannot read files - you have FileReadTool! CALL IT!""",
     )
 
 
-def create_code_analyst_agent(llm_wrapper: LiteLLMWrapper, model_name: str = "unknown", tools: Optional[List[Any]] = None) -> Agent:
+def create_code_analyst_agent(
+    llm_wrapper: LiteLLMWrapper,
+    model_name: str = "unknown",
+    tools: Optional[List[Any]] = None,
+) -> Agent:
     """Create the CodeAnalyst agent that analyzes code."""
     if tools is None:
         tools = get_tool_set("code_analysis")
-    
+
     return Agent(
         role="Code Analyst",
         goal="Analyze code for quality, correctness, and adherence to requirements using available tools",
@@ -253,7 +269,9 @@ NEVER say you cannot read code files - you have FileReadTool! CALL IT FIRST!""",
     )
 
 
-def create_report_writer_agent(llm_wrapper: LiteLLMWrapper, model_name: str = "unknown") -> Agent:
+def create_report_writer_agent(
+    llm_wrapper: LiteLLMWrapper, model_name: str = "unknown"
+) -> Agent:
     """Create the ReportWriter agent that creates comprehensive reports."""
     return Agent(
         role="Report Writer",
@@ -265,4 +283,3 @@ def create_report_writer_agent(llm_wrapper: LiteLLMWrapper, model_name: str = "u
         verbose=True,
         allow_delegation=False,
     )
-
