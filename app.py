@@ -24,7 +24,6 @@ from decision_engine import get_decision_engine
 from agent_orchestrator import get_orchestrator
 from error_handling_cascades import get_error_handler
 from output_formatter import get_output_formatter
-from crewai.events.event_bus import crewai_event_bus
 from crewai.events.base_event_listener import BaseEventListener
 from crewai.events.types.llm_events import LLMStreamChunkEvent
 from crewai.events.types.agent_events import (
@@ -80,9 +79,48 @@ class StreamlitStreamListener(BaseEventListener):
         self.accumulated_text = ""
         self.activity_log = []  # Store activity log entries
 
-    def setup_listeners(self):
-        """This abstract method must be implemented, even if it does nothing."""
-        pass
+    def setup_listeners(self, event_bus):
+        """Register Streamlit callbacks with CrewAI's event bus."""
+
+        @event_bus.on(LLMStreamChunkEvent)
+        def on_llm_stream_chunk(source, event):
+            self._on_llm_stream_chunk(event)
+
+        @event_bus.on(AgentExecutionStartedEvent)
+        def on_agent_execution_started(source, event):
+            self._on_agent_execution_started(event)
+
+        @event_bus.on(AgentExecutionCompletedEvent)
+        def on_agent_execution_completed(source, event):
+            self._on_agent_execution_completed(event)
+
+        @event_bus.on(AgentExecutionErrorEvent)
+        def on_agent_execution_error(source, event):
+            self._on_agent_execution_error(event)
+
+        @event_bus.on(TaskStartedEvent)
+        def on_task_started(source, event):
+            self._on_task_started(event)
+
+        @event_bus.on(TaskCompletedEvent)
+        def on_task_completed(source, event):
+            self._on_task_completed(event)
+
+        @event_bus.on(TaskFailedEvent)
+        def on_task_failed(source, event):
+            self._on_task_failed(event)
+
+        @event_bus.on(ToolUsageStartedEvent)
+        def on_tool_usage_started(source, event):
+            self._on_tool_usage_started(event)
+
+        @event_bus.on(ToolUsageFinishedEvent)
+        def on_tool_usage_finished(source, event):
+            self._on_tool_usage_finished(event)
+
+        @event_bus.on(ToolUsageErrorEvent)
+        def on_tool_usage_error(source, event):
+            self._on_tool_usage_error(event)
 
     def _add_log_entry(self, message: str, level: str = "info"):
         """Add an entry to the activity log and update the UI."""
