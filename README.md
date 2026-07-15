@@ -19,7 +19,8 @@ The goal is to provide a single panel where you can:
 
 ### Prerequisites
 
-* Python 3.10 or newer
+* Python 3.13
+* [uv](https://docs.astral.sh/uv/)
 * Git (for version control)
 
 ### Installation
@@ -29,26 +30,12 @@ The goal is to provide a single panel where you can:
    cd MyDeskAI
    ```
 
-2. **Create a virtual environment:**
+2. **Create the locked environment and install dependencies:**
    ```bash
-   python -m venv venv
+   uv sync --frozen
    ```
 
-3. **Activate the virtual environment:**
-   ```bash
-   # On Mac/Linux:
-   source venv/bin/activate
-   
-   # On Windows:
-   .\venv\Scripts\activate
-   ```
-
-4. **Install dependencies:**
-   ```bash
-   pip install -r requirements.txt
-   ```
-
-5. **Set up your API keys:**
+3. **Set up your API keys:**
    Create a `.env` file in the project root with your API keys:
    ```env
    GEMINI_API_KEY="your-gemini-key-here"
@@ -60,7 +47,15 @@ The goal is to provide a single panel where you can:
 To test the core engine:
 
 ```bash
-python test_engine.py
+uv run python test_complete_system.py
+uv run python test_tools_integration.py
+uv run python -m unittest -v test_stream_listener.py
+uv run ruff check .
+uv run ruff format --check .
+uv run pip-audit --local --ignore-vuln PYSEC-2026-311
+
+# Optional billed provider smoke test (requires a valid key)
+MYDESKAI_LIVE_TEST=1 uv run python test_engine.py
 ```
 
 This will run a simple test that creates a test agent and task, proving the core concept works.
@@ -70,7 +65,7 @@ This will run a simple test that creates a test agent and task, proving the core
 Once Phase 2 is implemented:
 
 ```bash
-streamlit run app.py
+uv run streamlit run app.py
 ```
 
 ## 📁 Project Structure
@@ -132,4 +127,3 @@ This project is built in the open for the community. We welcome contributions, s
 ---
 
 **Built by LegacyAI & Gemini**
-

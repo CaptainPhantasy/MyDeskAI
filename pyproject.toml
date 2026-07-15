@@ -1,0 +1,35 @@
+[project]
+name = "mydeskai"
+version = "0.1.0"
+description = "Local Streamlit dashboard for CrewAI agent workflows"
+readme = "README.md"
+requires-python = ">=3.13,<3.14"
+dependencies = [
+  "crewai[tools]==1.15.2",
+  "langchain-community==0.4.2",
+  "langchain-core==1.4.9",
+  "langchain-experimental==0.4.2",
+  "litellm==1.84.0",
+  "openai==2.45.0",
+  "pydantic==2.12.5",
+  "python-dotenv==1.2.2",
+  "qdrant-client==1.18.0",
+  "streamlit==1.54.0",
+]
+
+[dependency-groups]
+dev = [
+  "pip-audit==2.10.1",
+  "ruff==0.15.21",
+]
+
+[tool.uv]
+# CrewAI 1.15.2 still caps these packages below their security-fixed
+# releases. The newer APIs are covered by this repository's full gate.
+override-dependencies = [
+  "chromadb==1.5.9",
+  "json-repair==0.60.1",
+  "pyarrow==25.0.0",
+  "tomli==2.2.1",
+  "tomli-w==1.2.0",
+]
